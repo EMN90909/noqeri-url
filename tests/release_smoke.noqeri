@@ -1,4 +1,4 @@
-import "../src/loc.noqeri"
+import "../src/url.noqeri"
 
 function require(ok: bool): void { if !ok { let invalid: *u8 = 0 as *u8 print(invalid[0]) } }
 
@@ -16,4 +16,4 @@ encoded[0] = 97 as u8 encoded[1] = 37 as u8 encoded[2] = 50 as u8 encoded[3] = 4
 let decoded: [u8; 5]
 require(locPercentDecode(slice(&encoded[0 as usize], 5 as usize), slice(&decoded[0 as usize], 5 as usize)) == 3 as usize)
 require(decoded[1] == 32 as u8)
-print("Loc package tests: OK")
+print("noqeri-url package tests: OK")

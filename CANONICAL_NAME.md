@@ -1,9 +1,9 @@
-# Loc
+# noqeri-url
 
 Canonical Noqeri ecosystem package for **URL processing**.
 
 - Package version: `1.1.0`
-- Entry module: `src/loc.noqeri`
+- Entry module: `src/url.noqeri`
 - Target: portable Noqeri source
 - Distribution: deterministic `.ndl` Nodule built with `noqeri pkg pack`
 

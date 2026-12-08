@@ -1,4 +1,4 @@
-# Loc API
+# noqeri-url API
 
 - `locParse` validates a bounded URI and returns component spans.
 - `locPercentDecode` decodes `%HH` sequences into a caller-owned buffer.

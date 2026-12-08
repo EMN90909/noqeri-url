@@ -1,8 +1,8 @@
 package {
-    name: "noqeri/loc"
+    name: "noqeri/url"
     version: "1.1.0"
     edition: "2026"
-    entry: "src/loc.noqeri"
+    entry: "src/url.noqeri"
     profile: "library"
     target: "portable"
     license: "Apache-2.0"
