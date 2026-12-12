@@ -33,7 +33,9 @@ export function locFindByte(value: []u8, needle: u8, start: usize): usize {
 }
 
 export function locParse(value: []u8, out: *LocSpan): bool {
-    if out == null || len(value) == 0 as usize || len(value) > 8192 as usize { return false }
+    if out == null { return false }
+    out.valid = false
+    if len(value) == 0 as usize || len(value) > 8192 as usize { return false }
     out.schemeStart = 0 as usize
     out.schemeLen = 0 as usize
     out.authorityStart = 0 as usize
@@ -46,9 +48,17 @@ export function locParse(value: []u8, out: *LocSpan): bool {
     out.fragmentLen = 0 as usize
     out.valid = false
 
+    let scan: usize = 0 as usize
+    while scan < len(value) {
+        if value[scan] <= 32 as u8 || value[scan] == 127 as u8 || value[scan] == 92 as u8 { return false }
+        scan = scan + 1 as usize
+    }
     let colon: usize = locFindByte(value, 58 as u8, 0 as usize)
+    let slash: usize = locFindByte(value, 47 as u8, 0 as usize)
+    let query: usize = locFindByte(value, 63 as u8, 0 as usize)
+    let fragment: usize = locFindByte(value, 35 as u8, 0 as usize)
     let cursor: usize = 0 as usize
-    if colon < len(value) {
+    if colon < len(value) && colon < slash && colon < query && colon < fragment {
         if colon == 0 as usize || !locIsAlpha(value[0]) { return false }
         let i: usize = 1 as usize
         while i < colon { if !locIsSchemeByte(value[i]) { return false } i = i + 1 as usize }
@@ -74,7 +84,7 @@ export function locParse(value: []u8, out: *LocSpan): bool {
     if qpos < pathEnd { pathEnd = qpos }
     if fpos < pathEnd { pathEnd = fpos }
     out.pathLen = pathEnd - cursor
-    if qpos < len(value) {
+    if qpos < len(value) && qpos < fpos {
         out.queryStart = qpos + 1 as usize
         let queryEnd: usize = len(value)
         if fpos < len(value) && fpos > qpos { queryEnd = fpos }
@@ -95,6 +105,18 @@ export function locHexValue(c: u8): int {
 export function locPercentDecode(src: []u8, dst: []u8): usize {
     let i: usize = 0 as usize
     let out: usize = 0 as usize
+    // Preflight the complete source before modifying destination.
+    while i < len(src) {
+        if out >= len(dst) { return 0 as usize }
+        if src[i] == 37 as u8 {
+            if len(src) - i < 3 as usize { return 0 as usize }
+            if locHexValue(src[i + 1 as usize]) < 0 || locHexValue(src[i + 2 as usize]) < 0 { return 0 as usize }
+            i = i + 3 as usize
+        } else { i = i + 1 as usize }
+        out = out + 1 as usize
+    }
+    i = 0 as usize
+    out = 0 as usize
     while i < len(src) && out < len(dst) {
         if src[i] == 37 as u8 {
             if i + 2 as usize >= len(src) { return 0 as usize }
