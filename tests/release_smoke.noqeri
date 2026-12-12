@@ -1,6 +1,6 @@
 import "../src/url.noqeri"
 
-function require(ok: bool): void { if !ok { let invalid: *u8 = 0 as *u8 print(invalid[0]) } }
+function require(ok: bool): void { if !ok { print("NOQERI_TEST_FAILURE") } }
 
 let raw: [u8; 24]
 raw[0] = 104 as u8 raw[1] = 116 as u8 raw[2] = 116 as u8 raw[3] = 112 as u8 raw[4] = 58 as u8
@@ -16,4 +16,13 @@ encoded[0] = 97 as u8 encoded[1] = 37 as u8 encoded[2] = 50 as u8 encoded[3] = 4
 let decoded: [u8; 5]
 require(locPercentDecode(slice(&encoded[0 as usize], 5 as usize), slice(&decoded[0 as usize], 5 as usize)) == 3 as usize)
 require(decoded[1] == 32 as u8)
+let relative: [u8; 6]
+relative[0 as usize] = 47 as u8 relative[1 as usize] = 97 as u8 relative[2 as usize] = 63 as u8 relative[3 as usize] = 120 as u8 relative[4 as usize] = 61 as u8 relative[5 as usize] = 58 as u8
+require(locParse(slice(&relative[0 as usize], 6 as usize), &span) && span.schemeLen == 0 as usize && span.queryLen == 3 as usize)
+relative[2 as usize] = 35 as u8 relative[4 as usize] = 63 as u8
+require(locParse(slice(&relative[0 as usize], 6 as usize), &span) && span.queryLen == 0 as usize && span.fragmentLen == 3 as usize)
+decoded[0 as usize] = 99 as u8
+encoded[2 as usize] = 90 as u8
+require(locPercentDecode(slice(&encoded[0 as usize], 5 as usize), slice(&decoded[0 as usize], 5 as usize)) == 0 as usize)
+require(decoded[0 as usize] == 99 as u8)
 print("noqeri-url package tests: OK")
